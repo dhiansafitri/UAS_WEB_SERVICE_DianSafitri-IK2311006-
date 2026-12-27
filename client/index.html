@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SIMKEU – SIAKAD | Universitas Mega Buana Palopo</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- SIDEBAR NAVIGASI -->
+    <aside class="sidebar">
+      <div class="brand">
+        <img src="logo-umbp.jpg" alt="Logo Universitas Mega Buana Palopo" class="brand-logo" />
+        <div class="brand-text">
+          <h1>SIAKAD – SIMKEU</h1>
+          <span>Universitas Mega Buana Palopo</span>
+        </div>
+      </div>
+
+      <nav class="nav-menu">
+        <div class="nav-label">Menu Utama</div>
+        <button class="nav-btn active" data-view="home">
+          <span class="nav-icon">🏠</span> Beranda
+        </button>
+        <button class="nav-btn" data-view="krs">
+          <span class="nav-icon">🎓</span> Cek Kelayakan KRS
+        </button>
+
+        <div class="nav-label">Layanan Keuangan</div>
+        <button class="nav-btn" data-view="pembayaran">
+          <span class="nav-icon">💳</span> Konfirmasi Pembayaran
+        </button>
+        <button class="nav-btn" data-view="dispensasi">
+          <span class="nav-icon">📄</span> Dispensasi UKT
+        </button>
+
+        <div class="nav-label">Sistem &amp; Pengujian</div>
+        <button class="nav-btn" data-view="inspector">
+          <span class="nav-icon">🛠️</span> Koneksi &amp; Log API
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="mode-box">
+          <label>
+            <input type="checkbox" id="simMode" />
+            Mode Simulasi Lokal
+          </label>
+          <small style="display:block;color:#c9d0ea;font-size:10.5px;margin-top:3px;">
+            Biarkan mati untuk terhubung ke server Laravel asli.
+          </small>
+        </div>
+        <div class="student-credit">
+          <strong>Dian Safitri (IK2311006)</strong><br />
+          S1 Informatika · Web Service (ITP2307)
+        </div>
+      </div>
+    </aside>
+
+    <!-- KONTEN UTAMA -->
+    <div class="main-area">
+      <header class="topbar">
+        <div>
+          <h2 class="topbar-title" id="pageTitle">Menu Utama</h2>
+          <p class="topbar-sub" id="pageSub">Sistem Integrasi Akademik &amp; Keuangan Mahasiswa</p>
+        </div>
+        <div class="user-chip">
+          <span class="dot" id="statusDot"></span>
+          <span id="topUserText">Belum Login</span>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- 1. HALAMAN BERANDA / MENU UTAMA -->
+        <section class="view-page active" id="view-home">
+          <div class="hero">
+            <img src="logo-umbp.jpg" alt="Logo UMBP" />
+            <div>
+              <h2>Selamat Datang di Portal SIAKAD – SIMKEU</h2>
+              <p>Layanan terintegrasi RESTful API Laravel 13 + Sanctum untuk verifikasi tagihan UKT, pembayaran idempoten, dispensasi, dan kelayakan pengisian KRS.</p>
+            </div>
+          </div>
+
+          <div class="grid-4">
+            <div class="menu-card" data-goto="krs">
+              <div class="mc-icon">🎓</div>
+              <h4>Cek Kelayakan KRS</h4>
+              <p>Periksa status LUNAS, BELUM_LUNAS, DISPENSASI, dan riwayat tagihan.</p>
+            </div>
+            <div class="menu-card" data-goto="pembayaran">
+              <div class="mc-icon">💳</div>
+              <h4>Konfirmasi Pembayaran</h4>
+              <p>Simulasi notifikasi bank dengan proteksi <code>X-Idempotency-Key</code>.</p>
+            </div>
+            <div class="menu-card" data-goto="dispensasi">
+              <div class="mc-icon">📄</div>
+              <h4>Dispensasi UKT</h4>
+              <p>Halaman khusus staf keuangan untuk menyetujui penundaan pembayaran.</p>
+            </div>
+            <div class="menu-card" data-goto="inspector">
+              <div class="mc-icon">🛠️</div>
+              <h4>Koneksi &amp; Log API</h4>
+              <p>Atur Base URL API dan pantau request/response JSON secara langsung.</p>
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="card">
+              <h3>Autentikasi (Sanctum Bearer Token)</h3>
+              <label>Base URL API</label>
+              <input type="text" id="baseUrl" value="http://127.0.0.1:8000/api/v1" />
+
+              <label>Pilih Akun Uji</label>
+              <select id="loginEmail">
+                <option value="staf.keuangan@umbp.test">Staf Keuangan (staf.keuangan@umbp.test)</option>
+                <option value="siakad.service@umbp.test">Service Account SIAKAD (siakad.service@umbp.test)</option>
+                <option value="ahmad.fauzi@mhs.umbp.test">Mahasiswa A – LUNAS (IK2399001)</option>
+                <option value="siti.aminah@mhs.umbp.test">Mahasiswa B – BELUM_LUNAS (IK2399002)</option>
+              </select>
+
+              <label>Password</label>
+              <input type="password" id="loginPassword" value="PasswordUji123!" />
+
+              <div class="btn-row">
+                <button class="btn" id="btnLogin">Login &amp; Ambil Token</button>
+                <button class="btn outline" id="btnLogout" style="display:none;">Logout</button>
+              </div>
+              <div id="authStatus" class="alert">Belum login. Silakan pilih akun uji lalu klik <strong>Login &amp; Ambil Token</strong>.</div>
+            </div>
+
+            <div class="card">
+              <h3>Daftar Data Uji (Seeder)</h3>
+              <p style="font-size:12.5px;color:var(--muted);margin-top:0;">Password semua akun: <strong>PasswordUji123!</strong></p>
+              <table>
+                <thead>
+                  <tr><th>NIM</th><th>Nama</th><th>Status Awal</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td><code>IK2399001</code></td><td>Ahmad Fauzi</td><td><span class="badge ok">LUNAS</span></td></tr>
+                  <tr><td><code>IK2399002</code></td><td>Siti Aminah</td><td><span class="badge danger">BELUM_LUNAS</span></td></tr>
+                  <tr><td><code>IK2399003</code></td><td>Budi Santoso</td><td><span class="badge warn">DISPENSASI</span></td></tr>
+                </tbody>
+              </table>
+              <p style="font-size:12px;color:var(--muted);margin:10px 0 0;">
+                Pastikan Laragon aktif dan <code>php artisan serve</code> berjalan sebelum login dalam Mode Live API.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 2. HALAMAN KHUSUS CEK KELAYAKAN KRS -->
+        <section class="view-page" id="view-krs">
+          <div class="card">
+            <h3>Pengecekan Kelayakan Pengisian KRS <span class="badge navy">GET /keuangan/kelayakan-krs/{nim}</span></h3>
+            <div class="grid-2">
+              <div>
+                <label>NIM Mahasiswa</label>
+                <input type="text" id="cekNim" value="IK2399001" placeholder="Contoh: IK2399001" />
+                <div class="quick-nims">
+                  <button class="btn outline sm" type="button" data-nim="IK2399001">IK2399001 (LUNAS)</button>
+                  <button class="btn outline sm" type="button" data-nim="IK2399002">IK2399002 (BELUM)</button>
+                  <button class="btn outline sm" type="button" data-nim="IK2399003">IK2399003 (DISPENSASI)</button>
+                </div>
+              </div>
+              <div>
+                <label>Kode Semester</label>
+                <input type="text" id="cekSemester" value="20261" />
+              </div>
+            </div>
+            <div class="btn-row">
+              <button class="btn" id="btnCekKrs">Periksa Kelayakan KRS</button>
+              <button class="btn gold" id="btnRiwayat">Tampilkan Riwayat Tagihan</button>
+            </div>
+
+            <div id="krsDetailArea">
+              <div class="alert">Silakan masukkan NIM lalu klik <strong>Periksa Kelayakan KRS</strong>.</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Riwayat Perubahan Status &amp; Transaksi (Audit Trail)</h3>
+            <div id="riwayatArea">
+              <p style="font-size:13px;color:var(--muted);margin:0;">Klik tombol <strong>Tampilkan Riwayat Tagihan</strong> di atas untuk melihat riwayat transaksi dari database.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. HALAMAN KHUSUS KONFIRMASI PEMBAYARAN -->
+        <section class="view-page" id="view-pembayaran">
+          <div class="card">
+            <h3>Konfirmasi Pembayaran UKT (Idempoten) <span class="badge navy">POST /pembayaran/konfirmasi</span></h3>
+            <p style="font-size:13px;color:var(--muted);margin-top:0;">
+              Akses khusus <strong>Service Account SIAKAD</strong> atau <strong>Staf Keuangan</strong>. Mengirim ulang request dengan <code>X-Idempotency-Key</code> yang sama tidak akan mencatat pembayaran ganda.
+            </p>
+            <div class="grid-2">
+              <div>
+                <label>ID Tagihan</label>
+                <input type="text" id="payTagihan" value="INV-20261-IK0043" />
+              </div>
+              <div>
+                <label>NIM Mahasiswa</label>
+                <input type="text" id="payNim" value="IK2399002" />
+              </div>
+              <div>
+                <label>Jumlah Bayar (Rp)</label>
+                <input type="number" id="payJumlah" value="1000000" />
+              </div>
+              <div>
+                <label>Kanal Pembayaran</label>
+                <select id="payKanal">
+                  <option value="VIRTUAL_ACCOUNT_BRI">VIRTUAL_ACCOUNT_BRI</option>
+                  <option value="VIRTUAL_ACCOUNT_BNI">VIRTUAL_ACCOUNT_BNI</option>
+                  <option value="VIRTUAL_ACCOUNT_MANDIRI">VIRTUAL_ACCOUNT_MANDIRI</option>
+                </select>
+              </div>
+            </div>
+            <label>Header X-Idempotency-Key</label>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <input type="text" id="payIdemKey" value="idem-demo-20261225-01" />
+              <button class="btn outline" type="button" id="btnGenKey" style="white-space:nowrap;">Key Baru</button>
+            </div>
+            <div class="btn-row">
+              <button class="btn" id="btnPay">Kirim Konfirmasi Pembayaran</button>
+            </div>
+            <div id="payResult" class="alert" style="display:none;"></div>
+          </div>
+        </section>
+
+        <!-- 4. HALAMAN TERPISAH DISPENSASI UKT -->
+        <section class="view-page" id="view-dispensasi">
+          <div class="card">
+            <h3>Persetujuan Dispensasi Penundaan Pembayaran <span class="badge navy">POST /dispensasi</span></h3>
+            <p style="font-size:13px;color:var(--muted);margin-top:0;">
+              Halaman ini dipisahkan dari menu utama dan hanya dapat digunakan oleh akun dengan peran <strong>Staf Keuangan</strong> atau <strong>Kepala Bagian Keuangan</strong> (mahasiswa akan ditolak <code>403 Forbidden</code>).
+            </p>
+            <div class="grid-2">
+              <div>
+                <label>NIM Mahasiswa</label>
+                <input type="text" id="dspNim" value="IK2399002" />
+              </div>
+              <div>
+                <label>Kode Semester</label>
+                <input type="text" id="dspSemester" value="20261" />
+              </div>
+              <div>
+                <label>Nomor Surat Dispensasi</label>
+                <input type="text" id="dspSurat" value="SK-DSP/KEU/2026/099" />
+              </div>
+              <div>
+                <label>Batas Berlaku</label>
+                <input type="date" id="dspBatas" value="2027-01-31" />
+              </div>
+            </div>
+            <label>Alasan Dispensasi</label>
+            <textarea id="dspAlasan" rows="3">Menunggu pencairan dana beasiswa daerah semester ganjil 2026.</textarea>
+
+            <div class="btn-row">
+              <button class="btn crimson" id="btnDsp">Setujui &amp; Simpan Dispensasi</button>
+            </div>
+            <div id="dspResult" class="alert" style="display:none;"></div>
+          </div>
+        </section>
+
+        <!-- 5. HALAMAN INSPECTOR / LOG API -->
+        <section class="view-page" id="view-inspector">
+          <div class="card">
+            <h3>Network Inspector (Request &amp; Response Terakhir)</h3>
+            <p style="font-size:12.5px;color:var(--muted);margin-top:0;">
+              Gunakan halaman ini saat demonstrasi UAS untuk menunjukkan method, URI, HTTP status code, header idempotensi, dan payload JSON asli dari Laravel.
+            </p>
+            <pre id="inspector">// Request dan response JSON akan tampil di sini...</pre>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

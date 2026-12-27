@@ -1,0 +1,23 @@
+$kind: http-request
+url: "{{base_url}}/keuangan/dispensasi"
+method: POST
+headers:
+  Accept: application/json
+  Content-Type: application/json
+  Authorization: Bearer {{token_staf}}
+body:
+  type: json
+  content: |-
+    {
+      "nim": "IK2399002",
+      "kode_semester": "20261",
+      "nomor_surat_dispensasi": "SK-DSP/KEU/2026/099",
+      "alasan_dispensasi": "Penundaan pembayaran UKT menunggu pencairan dana.",
+      "batas_berlaku": "2027-01-31"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status 201 Created', () => pm.response.to.have.status(201));
+      pm.expect(pm.response.json().data.layak_krs).to.eql(true);
+order: 7000

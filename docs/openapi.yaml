@@ -1,0 +1,180 @@
+openapi: 3.1.1
+info:
+  title: API Integrasi SIAKAD – Keuangan Mahasiswa (SIMKEU)
+  version: 1.0.0
+  description: |
+    Kontrak RESTful API untuk verifikasi tagihan UKT, konfirmasi pembayaran (idempoten),
+    persetujuan dispensasi, pengecekan kelayakan pengisian KRS, dan audit riwayat tagihan.
+    Disusun oleh Dian Safitri (IK2311006), S1 Informatika, Universitas Mega Buana Palopo.
+  contact:
+    name: Dian Safitri (IK2311006)
+servers:
+  - url: http://localhost:8000/api/v1
+    description: Local Development Server
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: Sanctum Token
+  schemas:
+    Tagihan:
+      type: object
+      required: [id_tagihan, nim, kode_semester, nomor_va, nominal_tagihan, jumlah_terbayar, sisa_tagihan, status_pembayaran]
+      properties:
+        id_tagihan: { type: string, example: INV-20261-IK0042 }
+        nim: { type: string, example: IK2399001 }
+        nama_mahasiswa: { type: string, example: Ahmad Fauzi }
+        kode_prodi: { type: string, example: IF-S1 }
+        kode_semester: { type: string, example: "20261" }
+        nomor_va: { type: string, example: "8881020261001" }
+        nominal_tagihan: { type: integer, example: 2750000 }
+        jumlah_terbayar: { type: integer, example: 2750000 }
+        sisa_tagihan: { type: integer, example: 0 }
+        status_pembayaran: { type: string, enum: [BELUM_LUNAS, LUNAS, DISPENSASI] }
+    KelayakanKrs:
+      type: object
+      required: [nim, kode_semester, id_tagihan, status_pembayaran, layak_krs, keterangan]
+      properties:
+        nim: { type: string, example: IK2399001 }
+        nama_mahasiswa: { type: string, example: Ahmad Fauzi }
+        kode_semester: { type: string, example: "20261" }
+        id_tagihan: { type: string, example: INV-20261-IK0042 }
+        nomor_va: { type: string, example: "8881020261001" }
+        nominal_tagihan: { type: integer, example: 2750000 }
+        jumlah_terbayar: { type: integer, example: 2750000 }
+        sisa_tagihan: { type: integer, example: 0 }
+        status_pembayaran: { type: string, enum: [BELUM_LUNAS, LUNAS, DISPENSASI] }
+        layak_krs: { type: boolean, example: true }
+        batas_dispensasi: { type: ["string", "null"], format: date, example: null }
+        keterangan: { type: string }
+    ErrorResponse:
+      type: object
+      required: [status, code, error_code, message, timestamp]
+      properties:
+        status: { type: string, example: error }
+        code: { type: integer, example: 403 }
+        error_code: { type: string, example: FORBIDDEN }
+        message: { type: string }
+        timestamp: { type: string, format: date-time }
+security:
+  - bearerAuth: []
+paths:
+  /auth/login:
+    post:
+      summary: Login dan dapatkan Sanctum Bearer Token
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, format: email, example: staf.keuangan@umbp.test }
+                password: { type: string, example: PasswordUji123! }
+      responses:
+        '200': { description: Autentikasi berhasil }
+        '401': { description: Kredensial tidak sesuai }
+  /keuangan/tagihan/{nim}:
+    get:
+      summary: Ambil rincian tagihan mahasiswa
+      parameters:
+        - { name: nim, in: path, required: true, schema: { type: string } }
+        - { name: kode_semester, in: query, required: false, schema: { type: string, default: "20261" } }
+      responses:
+        '200':
+          description: Rincian tagihan ditemukan
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: string, example: success }
+                  code: { type: integer, example: 200 }
+                  data: { $ref: '#/components/schemas/Tagihan' }
+        '401': { description: Tidak terautentikasi }
+        '403': { description: Akses ditolak (Anti-IDOR) }
+        '404': { description: Tagihan tidak ditemukan }
+  /keuangan/kelayakan-krs/{nim}:
+    get:
+      summary: Cek kelayakan pengisian KRS mahasiswa
+      parameters:
+        - { name: nim, in: path, required: true, schema: { type: string } }
+        - { name: kode_semester, in: query, required: false, schema: { type: string, default: "20261" } }
+      responses:
+        '200':
+          description: Status kelayakan KRS berhasil diverifikasi
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: string, example: success }
+                  code: { type: integer, example: 200 }
+                  data: { $ref: '#/components/schemas/KelayakanKrs' }
+        '401': { description: Tidak terautentikasi }
+        '403': { description: Akses ditolak }
+        '404': { description: Tagihan tidak ditemukan }
+  /keuangan/pembayaran/konfirmasi:
+    post:
+      summary: Konfirmasi notifikasi pembayaran (mendukung idempotensi)
+      parameters:
+        - name: X-Idempotency-Key
+          in: header
+          required: true
+          schema: { type: string, minLength: 8 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [id_tagihan, nim, kode_semester, jumlah_bayar, kanal_pembayaran, nomor_referensi_bank]
+              properties:
+                id_tagihan: { type: string, example: INV-20261-IK0043 }
+                nim: { type: string, example: IK2399002 }
+                kode_semester: { type: string, example: "20261" }
+                jumlah_bayar: { type: integer, example: 2750000 }
+                kanal_pembayaran: { type: string, example: VIRTUAL_ACCOUNT_BRI }
+                nomor_referensi_bank: { type: string, example: BRIVA-9981279999 }
+      responses:
+        '201': { description: Pembayaran berhasil dikonfirmasi atau hasil replay idempoten }
+        '400': { description: Header X-Idempotency-Key hilang }
+        '401': { description: Tidak terautentikasi }
+        '403': { description: Hanya staf keuangan atau service account }
+        '409': { description: Konflik (referensi bank duplikat atau sudah LUNAS) }
+        '422': { description: Validasi gagal }
+  /keuangan/dispensasi:
+    post:
+      summary: Catat persetujuan dispensasi pembayaran UKT
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [nim, kode_semester, nomor_surat_dispensasi, alasan_dispensasi, batas_berlaku]
+              properties:
+                nim: { type: string, example: IK2399002 }
+                kode_semester: { type: string, example: "20261" }
+                nomor_surat_dispensasi: { type: string, example: SK-DSP/KEU/2026/099 }
+                alasan_dispensasi: { type: string }
+                batas_berlaku: { type: string, format: date, example: "2027-01-31" }
+      responses:
+        '201': { description: Dispensasi disetujui dan dicatat }
+        '401': { description: Tidak terautentikasi }
+        '403': { description: Hanya staf keuangan }
+        '409': { description: Tagihan sudah lunas atau nomor surat duplikat }
+        '422': { description: Validasi gagal }
+  /keuangan/tagihan/{id_tagihan}/riwayat:
+    get:
+      summary: Ambil audit trail riwayat transaksi dan perubahan status tagihan
+      parameters:
+        - { name: id_tagihan, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { description: Daftar riwayat berhasil diambil }
+        '401': { description: Tidak terautentikasi }
+        '403': { description: Akses ditolak }
+        '404': { description: Tagihan tidak ditemukan }

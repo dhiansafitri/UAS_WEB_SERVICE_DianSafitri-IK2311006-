@@ -1,0 +1,14 @@
+$kind: http-request
+url: "{{base_url}}/keuangan/kelayakan-krs/IK2399001?kode_semester={{kode_semester}}"
+method: GET
+headers:
+  Accept: application/json
+  Authorization: Bearer {{token_staf}}
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status 200 OK', () => pm.response.to.have.status(200));
+      const d = pm.response.json().data;
+      pm.expect(d.status_pembayaran).to.eql('LUNAS');
+      pm.expect(d.layak_krs).to.eql(true);
+order: 3000

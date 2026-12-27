@@ -1,0 +1,10 @@
+$kind: http-request
+url: "{{base_url}}/keuangan/kelayakan-krs/IK2399999?kode_semester={{kode_semester}}"
+method: GET
+headers:
+  Accept: application/json
+  Authorization: Bearer {{token_staf}}
+scripts:
+  - type: afterResponse
+    code: pm.test('Status 404 Not Found', () => pm.response.to.have.status(404));
+order: 8000

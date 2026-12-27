@@ -1,0 +1,10 @@
+$kind: http-request
+url: "{{base_url}}/keuangan/tagihan/IK2399001?kode_semester={{kode_semester}}"
+method: GET
+headers:
+  Accept: application/json
+  Authorization: Bearer {{token_mahasiswa_b}}
+scripts:
+  - type: afterResponse
+    code: pm.test('Akses ditolak 403 Forbidden', () => pm.response.to.have.status(403));
+order: 5000

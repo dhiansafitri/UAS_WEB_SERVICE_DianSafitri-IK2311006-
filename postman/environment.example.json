@@ -1,0 +1,42 @@
+{
+  "id": "simkeu-local-env",
+  "name": "SIMKEU API \u2013 Local (Example)",
+  "values": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000/api/v1",
+      "enabled": true
+    },
+    {
+      "key": "token_staf",
+      "value": "",
+      "enabled": true
+    },
+    {
+      "key": "token_mahasiswa_a",
+      "value": "",
+      "enabled": true
+    },
+    {
+      "key": "token_mahasiswa_b",
+      "value": "",
+      "enabled": true
+    },
+    {
+      "key": "token_siakad_service",
+      "value": "",
+      "enabled": true
+    },
+    {
+      "key": "kode_semester",
+      "value": "20261",
+      "enabled": true
+    },
+    {
+      "key": "idempotency_key",
+      "value": "idem-uji-20261222-001",
+      "enabled": true
+    }
+  ],
+  "_postman_variable_scope": "environment"
+}

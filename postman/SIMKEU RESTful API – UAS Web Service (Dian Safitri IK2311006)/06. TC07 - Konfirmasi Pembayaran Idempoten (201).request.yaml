@@ -1,0 +1,25 @@
+$kind: http-request
+url: "{{base_url}}/keuangan/pembayaran/konfirmasi"
+method: POST
+headers:
+  Accept: application/json
+  Content-Type: application/json
+  Authorization: Bearer {{token_siakad_service}}
+  X-Idempotency-Key: "{{idempotency_key}}"
+body:
+  type: json
+  content: |-
+    {
+      "id_tagihan": "INV-20261-IK0043",
+      "nim": "IK2399002",
+      "kode_semester": "20261",
+      "jumlah_bayar": 2750000,
+      "kanal_pembayaran": "VIRTUAL_ACCOUNT_BRI",
+      "nomor_referensi_bank": "BRIVA-9981279999"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status 201 Created', () => pm.response.to.have.status(201));
+      pm.expect(pm.response.json().data.status_pembayaran).to.eql('LUNAS');
+order: 6000

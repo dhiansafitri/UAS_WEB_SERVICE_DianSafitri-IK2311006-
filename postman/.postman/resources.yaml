@@ -1,0 +1,9 @@
+# Use this workspace to collaborate
+workspace:
+  id: 2032c80a-2fa4-4469-8ae7-717967dc9fe2
+
+localResources:
+  collections:
+    - ../SIMKEU RESTful API – UAS Web Service (Dian Safitri IK2311006)
+  environments:
+    - ../environment.example.json

@@ -1,0 +1,11 @@
+$kind: http-request
+url: "{{base_url}}/keuangan/kelayakan-krs/IK2399001?kode_semester={{kode_semester}}"
+method: GET
+headers:
+  Accept: application/json
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Ditolak 401 Unauthorized', () => pm.response.to.have.status(401));
+      pm.expect(pm.response.json().error_code).to.eql('UNAUTHENTICATED');
+order: 2000
